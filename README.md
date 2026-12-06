@@ -75,7 +75,7 @@ the knob does nothing and the fader is the gain. To multiply, use one `.gain()` 
 ## Known issues
 
 - duck.off doesn't take the pump out. It takes the kick out. The kick is the pump.
-- The bottom row of gain knobs does nothing (the second `.gain()` wins). The hat accents go the same way.
+- The gain knobs on the bottom row, bd.gain to lead.gain, do nothing (the second `.gain()` wins). The hat accents go the same way.
 - The jump layer's `speed(1.5)` does nothing.
 - lead.octup goes up an octave and a minor sixth.
 - perc.amt, master.trim, duck.hard and faders 7 and 8 do nothing.
