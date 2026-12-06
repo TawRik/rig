@@ -1,0 +1,312 @@
+/* SPDX-FileCopyrightText: 2026 TawRik */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+:root {
+  --text: #c9c6c0;
+  --hover: #fff;
+  --bio: #9d9a94;
+  --release: #e8e6e1;
+  --touch: 44px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #000;
+  color: var(--text);
+  font: 300 16px/1.6 system-ui, sans-serif;
+}
+
+main {
+  width: min(100% - 2rem, 40rem);
+  margin: 3rem auto;
+}
+
+h1 {
+  margin: 0;
+  font-weight: 300;
+  font-size: 40px;
+}
+
+.meta,
+code {
+  color: var(--bio);
+}
+
+:focus-visible {
+  outline: 1px solid var(--hover);
+  outline-offset: 2px;
+}
+
+/* The demo frame. */
+  .demo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem 1.25rem;
+    align-items: center;
+    margin: 2.5rem 0;
+    color: var(--release);
+  }
+
+  .bare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (scripting: none) {
+    .demo {
+      display: none;
+    }
+  }
+
+  .play {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 1px solid rgb(201 198 192 / 0.35);
+    border-radius: 50%;
+    background: none;
+    color: var(--release);
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .play:hover,
+  .playing .play {
+    border-color: var(--hover);
+  }
+
+  .play svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+  }
+
+  .demo:not(.playing) .icon-stop,
+  .playing .icon-play {
+    display: none;
+  }
+
+  .now {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 1rem;
+    min-height: 1.1em;
+    margin: 0;
+    font-weight: 300;
+    font-size: clamp(24px, 5.6vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .now .dim {
+    color: var(--bio);
+  }
+
+  canvas,
+  .controls {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  canvas {
+    height: clamp(90px, 18vh, 160px);
+    border-block: 1px solid rgb(201 198 192 / 0.16);
+  }
+
+  .controls:empty {
+    display: none;
+  }
+
+  .controls input[type='range'] {
+    display: block;
+    width: 100%;
+    height: var(--touch);
+    margin: 0;
+    accent-color: var(--release);
+    cursor: pointer;
+  }
+
+  .controls .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .controls button {
+    min-height: var(--touch);
+    padding: 0 1.1rem;
+    border: 1px solid rgb(201 198 192 / 0.35);
+    border-radius: 2px;
+    background: none;
+    color: var(--release);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  .controls button:hover,
+  .controls button[aria-pressed='true'] {
+    border-color: var(--hover);
+    color: var(--hover);
+  }
+
+  .controls button:disabled {
+    border-style: dashed;
+    color: var(--bio);
+    cursor: default;
+  }
+
+/* The controller. */
+  .desk {
+    --kick: 0;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.9rem 0.4rem;
+    margin-bottom: 1.25rem;
+    color: var(--bio);
+  }
+
+  @media (width <= 400px) {
+    .desk {
+      column-gap: 0;
+    }
+
+    small {
+      letter-spacing: -0.04em;
+    }
+  }
+
+  /* The two fx.reserved faders, side by side, on the narrowest phones. */
+  @media (width <= 360px) {
+    .fader.free small {
+      font-size: 8px;
+    }
+  }
+
+  .ctl {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.35rem;
+    min-width: 0;
+    min-height: var(--touch);
+    color: var(--bio);
+    touch-action: none;
+    user-select: none;
+    cursor: ns-resize;
+  }
+
+  .ctl:hover,
+  .ctl:focus-visible,
+  .ctl.moving {
+    color: var(--hover);
+  }
+
+  .ctl:focus-visible {
+    outline: 1px solid var(--hover);
+    outline-offset: 2px;
+  }
+
+  small {
+    font-size: clamp(9px, 2.4vw, 11px);
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  small,
+  small span {
+    display: block;
+  }
+
+  i {
+    display: block;
+    border: 1px solid rgb(201 198 192 / 0.4);
+  }
+
+  .knob i {
+    position: relative;
+    width: min(100%, 34px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  .knob i::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 0.5px);
+    top: 8%;
+    width: 1px;
+    height: 42%;
+    background: currentColor;
+    transform-origin: 50% 100%;
+    transform: rotate(calc(-135deg + var(--v) * 270deg));
+  }
+
+  .fader i {
+    position: relative;
+    width: 1px;
+    height: 64px;
+    border: 0;
+    background: rgb(201 198 192 / 0.4);
+  }
+
+  .fader i::after {
+    content: '';
+    position: absolute;
+    bottom: calc(var(--v) * (100% - 6px));
+    left: -7px;
+    width: 15px;
+    height: 6px;
+    border: 1px solid currentColor;
+    background: #000;
+  }
+
+  /* Specific enough to beat the demo frame's own button style. */
+  .desk button.pad {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--bio);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .desk button.pad:hover,
+  .desk button.pad:focus-visible {
+    color: var(--hover);
+  }
+
+  .pad i {
+    width: min(100%, 26px);
+    aspect-ratio: 1;
+    border-radius: 2px;
+  }
+
+  /* Lit: on this unit a lit button sends 0, and the rig file reads that as 1. */
+  .pad[aria-pressed='true'] i {
+    border-color: rgb(232 230 225 / 0.6);
+    background: rgb(232 230 225 / calc(0.3 + 0.45 * var(--kick)));
+  }
+
+  .free {
+    opacity: 0.45;
+  }
+
+  .midi-state {
+    color: var(--bio);
+    font-size: 13px;
+  }
